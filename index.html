@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaFold 2 Test - 3D Protein Structure Viewer</title>
+    <script src="https://3Dmol.csb.pitt.edu/build/3Dmol-min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f4f4f4; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; }
+        .viewer-container { width: 100%; height: 500px; position: relative; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; margin-top: 20px;}
+        .plots { display: flex; justify-content: space-around; margin-top: 20px; gap: 10px; }
+        .plots img { width: 48%; border: 1px solid #ddd; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AlphaFold 2 Test Structure (Local GPU Run)</h1>
+        <p>This is a 40-amino-acid test sequence folded locally using an RTX 3090 GPU in ~2 minutes.</p>
+        
+        <!-- 3Dmol viewer container -->
+        <div id="container-01" class="viewer-container"></div>
+
+        <h3>Confidence Plots</h3>
+        <div class="plots">
+            <img src="test_sequence_plddt.png" alt="pLDDT plot">
+            <img src="test_sequence_pae.png" alt="PAE plot">
+        </div>
+    </div>
+
+    <script>
+        $(function() {
+            let element = $('#container-01');
+            let config = { backgroundColor: '#ffffff' };
+            let viewer = $3Dmol.createViewer( element, config );
+            
+            // Read the local PDB file 
+            $.ajax({
+                url: "model.pdb",
+                success: function(data) {
+                    viewer.addModel(data, "pdb");
+                    
+                    // Color by structure or pLDDT (bFactor column in AlphaFold PDBs)
+                    viewer.setStyle({}, {cartoon: {colorscheme: {prop: 'b', gradient: 'rwb', min: 50, max: 100}}}); 
+                    viewer.zoomTo();
+                    viewer.render();
+                    viewer.zoom(1.2, 1000);
+                },
+                error: function(hdr, status, err) {
+                    console.error("Failed to load PDB " + status + " " + err);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
